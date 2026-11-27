@@ -1,7 +1,7 @@
 import { normalizeWorkflow, validateWorkflow } from '../utils/validator.js';
 
 export const isGeminiConfigured = () => Boolean((process.env.GEMINI_API_KEY || '').trim());
-const model = () => process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const model = () => process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 // STRICT mode: never fall back to mock workflows - surface Gemini errors instead.
 export const isStrict = () => String(process.env.GEMINI_STRICT).toLowerCase() === 'true';
 
@@ -44,7 +44,7 @@ async function callGemini(userText) {
       throw new Error(`Gemini HTTP ${res.status} ${body.slice(0, 120)}`);
     }
     const data = await res.json();
-    const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+    const text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
     if (!text) throw new Error('Gemini returned an empty response');
     return text;
   } catch (err) {

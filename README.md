@@ -37,7 +37,7 @@ Paste: *"Create an employee onboarding process where HR collects documents, IT a
 1. Get a key at https://aistudio.google.com/apikey and put it in `server/.env` as `GEMINI_API_KEY=...` (the key stays on the server and is never sent to the browser).
 2. Start the app. The sidebar runs a live check: **green "Gemini connected"** means the key works; **red** shows Gemini's error (bad key, quota, wrong model).
 3. `GEMINI_STRICT=true` forces real Gemini only: if it is missing or fails you get an error message instead of a demo workflow. With `false` (default) the app falls back to mock workflows so the demo never breaks.
-4. Model is set by `GEMINI_MODEL` (default `gemini-2.5-flash`).
+4. Model is set by `GEMINI_MODEL` (default `gemini-flash-lite-latest`).
 5. Check manually: `curl "http://localhost:5001/api/health?deep=1"` should return `"geminiReachable": true`.
 
 ## Architecture
