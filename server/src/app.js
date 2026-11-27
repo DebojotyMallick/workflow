@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import workflowRoutes from './routes/workflows.js';
-import { isGeminiConfigured, isStrict, pingGemini } from './services/gemini.js';
+import { handleHealth } from './services/workflowHandlers.js';
 
 export function createApp() {
   const app = express();
@@ -9,18 +9,11 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
 
   // GET /api/health?deep=1 also makes a tiny live call to Gemini to verify the key works.
-  app.get('/api/health', async (req, res) => {
-    const out = { status: 'ok', geminiConfigured: isGeminiConfigured(), strict: isStrict() };
-    if (out.geminiConfigured && req.query.deep === '1') {
-      try {
-        await pingGemini();
-        out.geminiReachable = true;
-      } catch (e) {
-        out.geminiReachable = false;
-        out.geminiError = e.message.slice(0, 160);
-      }
-    }
-    res.json(out);
+  app.get('/api/health', async (req, res, next) => {
+    try {
+      const { status, body } = await handleHealth(req.query.deep === '1');
+      res.status(status).json(body);
+    } catch (e) { next(e); }
   });
   app.use('/api/workflows', workflowRoutes);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
